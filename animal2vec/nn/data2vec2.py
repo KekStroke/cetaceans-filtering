@@ -9,6 +9,7 @@ Train a new model on one or across multiple GPUs.
 
 import logging
 import math
+import os
 import inspect
 from dataclasses import dataclass, field
 from typing import Optional, Callable
@@ -785,7 +786,14 @@ class Data2VecMultiModel(BaseFairseqModel, FusedSegmentationMixin):
         # logger.info(feature_extractor.decoder)
 
         mask_seeds = None
-        if id is not None:
+        window_id = kwargs.get("window_id")
+        if window_id is not None:
+            # A stable integer derived from the physical window, shared across bands.
+            # Validation never depends on the number of student updates.
+            mask_seeds = MaskSeed(seed=self.cfg.seed if self.training else 42,
+                                  update=self.num_updates if self.training else 0,
+                                  ids=window_id.detach().cpu())
+        elif id is not None:
             mask_seeds = MaskSeed(seed=self.cfg.seed, update=self.num_updates, ids=id)
         # print("\n Source size", source.size())
         # print("\n Target size", target.size() if target is not None else target)
@@ -808,6 +816,9 @@ class Data2VecMultiModel(BaseFairseqModel, FusedSegmentationMixin):
 
         x = extractor_out["x"]
         encoder_mask = extractor_out["encoder_mask"]
+        if window_id is not None and encoder_mask is not None:
+            from mmb.trace import observe_mask
+            observe_mask(self.training, self.num_updates, mask_seeds.ids, encoder_mask.mask)
         masked_padding_mask = extractor_out["padding_mask"]
         masked_alibi_bias = extractor_out.get("alibi_bias", None)
         alibi_scale = extractor_out.get("alibi_scale", None)
@@ -951,6 +962,9 @@ class Data2VecMultiModel(BaseFairseqModel, FusedSegmentationMixin):
 
         with torch.no_grad():
             tm.eval()
+            if os.getenv("MMB_FAST_TEACHER") == "1":
+                from mmb.teacher import accelerate
+                accelerate(tm)
 
             # print("\n self.cfg.ema_encoder_only: ", self.cfg.ema_encoder_only)
             if self.cfg.ema_encoder_only:
@@ -1080,6 +1094,9 @@ class Data2VecMultiModel(BaseFairseqModel, FusedSegmentationMixin):
                 reg_loss = self.d2v_loss(x, y)
                 n = f"{mode}_regression_{i}" if len(xs) > 1 else f"{mode}_regression"
                 result["losses"][n] = reg_loss * self.cfg.d2v_loss
+                if window_id is not None and not self.training:
+                    from mmb.trace import validation_loss
+                    validation_loss(mask_seeds.ids, masked_b, result["losses"][n])
 
         if self.cfg.with_labels:
             assert target is not None

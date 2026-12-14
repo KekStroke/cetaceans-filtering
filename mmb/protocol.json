@@ -1,0 +1,48 @@
+{
+  "protocol": "MarineMammalBench-v3.0",
+  "base_commit": "a9683ef567c10e72e3dce3ca44959c74507ef6e7",
+  "frozen_public_set": [
+    "hubert",
+    "wav2vec2",
+    "aves",
+    "beats",
+    "oceanbeats",
+    "ssast_patch",
+    "ssast_frame",
+    "dasheng"
+  ],
+  "decision": "Eight required entries. Additional pair has no verified budget including 25% margin for the three SSL runs.",
+  "reference_only": [
+    "perch_v2/2"
+  ],
+  "depths": [
+    3,
+    6,
+    9,
+    12
+  ],
+  "head_seeds": [
+    5,
+    11,
+    23
+  ],
+  "source_splits": {
+    "D": 1,
+    "W": 10
+  },
+  "ssl_seeds": [
+    17
+  ],
+  "ssl_updates": 20000,
+  "ssl_rate_conditions": [
+    8000,
+    16000,
+    32000
+  ],
+  "grid_step_ns": 1250000,
+  "calibration_tolerance_ns": 20000000,
+  "confidence_seed": 2027,
+  "bootstrap_replicates": 10000,
+  "coverage": "Require exhaustive interval confirmation for primary event F1 and AP. Score points and full-file sensitivity separately.",
+  "release": "No field or catalogue data, predictions, weights or aggregate metrics. No cross-task summaries using them."
+}
