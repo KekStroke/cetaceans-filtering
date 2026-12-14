@@ -1,0 +1,126 @@
+{
+  "hubert": {
+    "revision": "dba3bb02fda4248b6e082697eee756de8fe8aa8a",
+    "files": {
+      "config.json": {
+        "sha256": "56be398848bbd9cbc720172b0d45b2f01cac7652f2968f0f31f5faf9f2986acc",
+        "size": 1385
+      },
+      "preprocessor_config.json": {
+        "sha256": "4a93853b74278b7c769d07f5a861e5d12ceb5db2bced5620d335f87238cb9e86",
+        "size": 213
+      },
+      "pytorch_model.bin": {
+        "sha256": "062249fffb353eab67547a2fbc129f7c31a2f459faf641b19e8fb007cc5c48ad",
+        "size": 377569754
+      }
+    }
+  },
+  "wav2vec2": {
+    "revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+    "files": {
+      "config.json": {
+        "sha256": "4937977e24d12d1bba70cdce8709c3c04807a8e4ae8ddac4229c48c436ae99ae",
+        "size": 1842
+      },
+      "preprocessor_config.json": {
+        "sha256": "b225d617c025463b9e157e06afea8b90dc7078fc70b013c533328423e0486b4a",
+        "size": 159
+      },
+      "pytorch_model.bin": {
+        "sha256": "3249fe98bfc62fcbc26067f724716a6ec49d12c4728a2af1df659013905dff21",
+        "size": 380267417
+      }
+    }
+  },
+  "aves": {
+    "revision": null,
+    "files": {
+      "aves-base-bio.torchaudio.model_config.json": {
+        "sha256": "5c6ad4a9469bfa0f4ca705eed0cb814241048546833cbd291a32a6082ed96dc9",
+        "size": 999
+      },
+      "aves-base-bio.torchaudio.pt": {
+        "sha256": "7a7dfaff2ea0b617cae1d82d7831e766be2a9ac00e37962a26f0a1b285be2530",
+        "size": 377570545
+      }
+    }
+  },
+  "beats": {
+    "revision": null,
+    "files": {
+      "BEATs.py": {
+        "sha256": "27f289db7c56ce26f2ceb50d3719854b91b2dec1c2830d8b1dd8de1bbee19eeb",
+        "size": 6798
+      },
+      "backbone.py": {
+        "sha256": "31c0378379a7e0f1d1069f9da444fb86890fe1ea078959a2dcd39640cdcadbaa",
+        "size": 30743
+      },
+      "modules.py": {
+        "sha256": "edeb6b6cd6a784da749f932c3e0783c0bce556fc768d0d23a4d53d4b819eb424",
+        "size": 7387
+      },
+      "model.pt": {
+        "sha256": "d43cbfad4d7b56381c061d7a24774f908d4d94c72961f6eb1d9090ff18cd8d34",
+        "size": 361499833
+      }
+    }
+  },
+  "ssast_patch": {
+    "revision": null,
+    "files": {
+      "SSAST-Base-Patch-400.pth": {
+        "sha256": "f03ee45f984ce778fb75741e5a51c4b78a8ce639e71f407ae6a9fb4e96e242bf",
+        "size": 355117163
+      }
+    }
+  },
+  "ssast_frame": {
+    "revision": null,
+    "files": {
+      "SSAST-Base-Frame-400.pth": {
+        "sha256": "b82b0714d92ddfd9de2c535b459ad900dea85a50c810dc43086fc6ac7047f689",
+        "size": 355117163
+      }
+    }
+  },
+  "dasheng": {
+    "revision": "e0b0a27818689e59010bdd7739475e33090dff11",
+    "files": {
+      "config.json": {
+        "sha256": "b9ff40da4167dd776cb2fe084c9a80c0fdd6568c3b995e0255b46a9d435e7b80",
+        "size": 518
+      },
+      "preprocessor_config.json": {
+        "sha256": "16b23e7bd7eb867d288aa4cea8a9a9531f5ebb60534b14154feaaad10dc34f6c",
+        "size": 445
+      },
+      "model.safetensors": {
+        "sha256": "adaa439ebec13933501242364a29b7912c2695d0354061b278c873438b2736c3",
+        "size": 341807392
+      },
+      "configuration_dasheng.py": {
+        "sha256": "7a524b9d37c0e0392b75bbfb0fe5e2d1f60f62a8f2c46917bb186b638580966b",
+        "size": 2798
+      },
+      "feature_extraction_dasheng.py": {
+        "sha256": "78139c9219ff9bc48f9c5f86fb3fba9e727cb765679a92db69066d5caeb9875c",
+        "size": 6717
+      },
+      "modeling_dasheng.py": {
+        "sha256": "a7908ca04b9e3ec3c6fb04b3719d5ae180d555383cbe8ab4bd2f35be272cbe99",
+        "size": 19639
+      }
+    }
+  },
+  "oceanbeats": {
+    "revision": "1dbc3eddf973c3ce59fed607cf78b8881bb191bd",
+    "files": {
+      "BEATs_DAPT_MAM_fixed_step127641.pt": {
+        "sha256": "2a2d1d93f53ec29227bdd52da087fd0abcf0ce797c3c4a8629cd1435a314a6f9",
+        "size": 361345049
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ Train a new model on one or across multiple GPUs.
 """
 
 import logging
+import os
 import math
 import numpy as np
 import torch
@@ -293,25 +294,35 @@ class ModalitySpecificEncoder(nn.Module):
         alibi_scale = self.alibi_scale
 
         if self.get_alibi_bias is not None:
+            compact = os.getenv("MMB_COMPACT_BIAS") == "1"
+            if compact and (self.modality_cfg.learned_alibi or self.modality_cfg.learned_alibi_scale_per_layer):
+                raise ValueError("compact bias requires the v3 fixed distance table")
             alibi_bias = self.get_alibi_bias(
-                batch_size=pre_mask_B,
+                batch_size=1 if compact else pre_mask_B,
                 time_steps=orig_T,
                 heads=self.modality_cfg.num_alibi_heads,
                 dtype=torch.float32,
                 device=x.device,
             )
 
+            if compact and mask_info is not None and remove_masked:
+                from mmb.compact_bias import kept_bias
+                alibi_bias = kept_bias(alibi_bias, mask_info.ids_keep)
             if alibi_scale is not None:
                 alibi_scale = alibi_scale.clamp_min(0)
                 if alibi_scale.size(0) == 1:
                     alibi_bias = alibi_bias * alibi_scale.squeeze(0).type_as(alibi_bias)
                     alibi_scale = None
 
-            if clone_batch > 1:
-                alibi_bias = alibi_bias.repeat_interleave(clone_batch, 0)
+            if compact:
+                if mask_info is None or not remove_masked:
+                    alibi_bias = alibi_bias.expand(pre_mask_B * clone_batch, -1, -1, -1)
+            else:
+                if clone_batch > 1:
+                    alibi_bias = alibi_bias.repeat_interleave(clone_batch, 0)
 
-            if mask_info is not None and remove_masked:
-                alibi_bias = masked_alibi(alibi_bias, mask_info)
+                if mask_info is not None and remove_masked:
+                    alibi_bias = masked_alibi(alibi_bias, mask_info)
 
         # TRUE pre-masking positions for RoPE (mirrors masked_alibi): each kept token carries its
         # original index so its RoPE rotation is invariant to which neighbours the random mask

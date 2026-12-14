@@ -292,6 +292,10 @@ def animal2vec_audio_main(cfg: FairseqConfig) -> None:
 
         xm.rendezvous("load_checkpoint")  # wait for all workers
 
+    if os.getenv("MMB_TRACE"):
+        from mmb.trace import restored
+        restored(trainer, cfg, extra_state)
+
     max_epoch = cfg.optimization.max_epoch or math.inf
     lr = trainer.get_lr()
 
@@ -444,7 +448,15 @@ def train(
         with metrics.aggregate("train_inner"), torch.autograd.profiler.record_function(
                 "train_step-%d" % i
         ):
+            if (os.getenv("MMB_EXPECT_NEXT") and num_updates > 0 and
+                    num_updates % cfg.checkpoint.save_interval_updates == 0):
+                from mmb.trace import continuation
+                # Retain the first post-checkpoint microbatches for an emergency restart.
+                continuation(samples, num_updates, verify=num_updates == int(os.environ["MMB_RESUME"]))
             log_output = trainer.train_step(samples)
+            if os.getenv("MMB_TRACE"):
+                from mmb.trace import completed
+                completed(trainer, samples, log_output, cfg)
         oom_count_after = (
             torch.cuda.memory_stats().get("num_ooms", 0)
             if torch.cuda.is_available()
@@ -482,6 +494,13 @@ def train(
         )
 
         if should_stop:
+            if os.getenv("MMB_EXPECT_NEXT") and num_updates == int(os.environ.get("MMB_PAUSE_AT", "-1")):
+                from mmb.trace import continuation
+                if end_of_epoch:
+                    raise ValueError("the scheduled pause must be inside a training epoch")
+                # The cursor is already on disk. Read ahead only in the
+                # process that is about to exit, without another update.
+                continuation(next(itr), num_updates, verify=False)
             break
 
     # log end-of-epoch stats
@@ -584,8 +603,14 @@ def validate_and_save(
 
     should_stop |= should_stop_early(cfg, valid_losses[0])
 
+    if os.getenv("MMB_TRACE") and num_updates == int(os.environ.get("MMB_PAUSE_AT", "-1")):
+        should_stop = True
+
     # Save checkpoint
     if do_save or should_stop:
+        if os.getenv("MMB_TRACE") and not cfg.checkpoint.no_save:
+            from mmb.trace import dump_rng
+            dump_rng(trainer, cfg)
         if _is_primary_process(cfg):
             rank = distributed_utils.get_global_rank()
             logger.info("saving checkpoint on rank %s", rank)
@@ -616,6 +641,8 @@ def validate(
         # set fixed seed for every validation
         utils.set_torch_seed(cfg.dataset.fixed_validation_seed)
 
+    if os.environ.get("MMB_TRACE"):
+        os.environ["MMB_VALID_AT"] = str(trainer.get_num_updates())
     trainer.begin_valid_epoch(epoch_itr.epoch)
     valid_losses = []
     for subset_idx, subset in enumerate(subsets):

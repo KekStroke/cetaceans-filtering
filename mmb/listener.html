@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прослушивание · MarineMammalBench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:#172c39;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1170px;margin:auto;padding:24px}
+header,.line,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+main>section,.panel{background:white;border:1px solid #d2dee4;border-radius:14px;padding:20px;margin-top:16px}
+h1{font-size:25px;line-height:1.18;margin:4px 0} p{margin:8px 0}
+small,.note,output{color:#425e70;font-size:14px}
+strong{font-weight:650}
+.brand{color:#006654;letter-spacing:.11em;font-size:12px;font-weight:700}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=number]{padding:8px 12px;border:1px solid #becdd3;border-radius:8px;background:white}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{background:#ebf6f6}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dc7d14;outline-offset:2px}
+.bright{background:#006858;color:white;border-color:#006858;font-weight:600}
+.bright:hover{background:#004c42}
+button:disabled{cursor:default;opacity:.45}
+progress{accent-color:#087867;width:100%;height:11px;margin-top:15px}
+canvas{display:block;width:100%;height:clamp(210px,34vh,380px);border-radius:10px;margin:10px 0;background:#0b2132;touch-action:manipulation}
+#nav{margin-top:12px}
+#mark{font-variant-numeric:tabular-nums}
+#flags{margin:12px 0}
+input[type=checkbox]{width:20px;height:20px;accent-color:#006858;vertical-align:middle;margin:4px}
+#labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+#labels label{padding:10px;background:#f3f7f8;border-radius:10px;font-size:15px}
+#labels select{margin-top:7px;width:100%;background:white}
+#labels select.done{border-color:#007b69;background:#ebf6f3}
+#help{white-space:pre-wrap;max-width:88ch}
+#msg{font-weight:600;color:#934100}
+[hidden]{display:none!important}
+@media(max-width:700px){main{padding:10px}main>section,.panel{padding:12px}.tools{gap:6px}button{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">MARINE MAMMAL BENCH · ВНУТРЕННЯЯ ПРОВЕРКА</div>
+<h1 id="title">Подготовка фрагментов…</h1><small id="save">Сохраняйте файл ответов перед перерывом.</small></div>
+<div class="tools"><button id="load">Открыть ответы</button><input type="file" id="file" accept=".jsonl,.txt" hidden>
+<button id="export" class="bright">Скачать ответы</button></div></header>
+<noscript>Откройте распакованный файл в браузере с включённым JavaScript.</noscript>
+<div class="panel">
+<details><summary><strong>Как работать с фрагментами</strong></summary><div id="help"></div></details>
+<p id="hint"></p>
+<div class="line"><strong id="count"></strong><span class="note" id="format"></span></div>
+<progress id="bar" value="0"></progress>
+<div id="nav" class="tools">
+<button id="prev">← Назад</button><label>№ <input id="num" type="number" min="1" value="1"></label>
+<button id="go">Перейти</button><button id="missing">К пропуску</button>
+<button class="bright" id="next">Далее →</button>
+</div></div>
+<section>
+<div class="line"><div class="tools">
+<button class="bright" id="play">▶ Слушать</button><button id="stop">Стоп</button>
+<label>Скорость <select id="speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option><option value=".125">⅛×</option></select></label>
+<button id="wav">Скачать WAV</button></div><small>Начните с низкой громкости.</small></div>
+<canvas id="wave" width="1000" height="320" aria-label="Осциллограмма. Время в миллисекундах"></canvas>
+<div id="point">
+<div class="line"><div class="tools"><button id="all">Весь сигнал</button><button id="minus">− Масштаб</button>
+<button id="plus">+ Масштаб</button><button id="left">← Сдвиг</button><button id="right">Сдвиг →</button></div>
+<output id="mouse"></output></div>
+<hr style="border:0;border-top:1px solid #d2dee4;margin:16px 0">
+<div class="line"><strong id="mark"></strong><div class="tools"><button id="back10">−10</button><button id="back1">−1</button>
+<button id="ahead1">+1</button><button id="ahead10">+10</button><button id="clear">Стереть метку</button></div></div>
+<div id="flags"><label><input type="checkbox" id="pointUncertain"> Есть сомнения</label>
+<button id="skip">Не удаётся указать точку</button></div>
+<p class="note">Оранжевая линия показывает вашу метку. Кнопки ±1 и ±10 смещают её на указанное число отсчётов. Воспроизводится видимая область.</p>
+</div>
+<div id="labels" hidden></div>
+<p id="msg" role="status"></p>
+</section>
+<p class="note">Работайте независимо. Никому не пересылайте записи. Отправьте координатору только скачанный файл ответов. Страница работает без интернета.</p>
+</main>
+<script id="packet" type="application/json">__PACKET__</script>
+<script>
+'use strict';
+const P=JSON.parse(document.getElementById('packet').textContent);
+const $=id=>document.getElementById(id), wave=$('wave'), ctx=wave.getContext('2d');
+const N=P.items.length, point=P.task==='clicks', cache='mmb-listen-v1-'+P.packet;
+const fields=P.fields, labels=['Импульсы','Тональные позывки','Судовой шум','Иной фон','Есть сомнения'];
+const blank=()=>P.items.map(r=>Object.fromEntries([['id',r.id],['packet',P.packet],['reader',P.reader],...fields.map(f=>[f,null])]));
+let answers=blank(),index=0,signal,rate,lo,hi,source,ac,dirty=false;
+const clip=(x,a,b)=>Math.max(a,Math.min(x,b)), current=()=>answers[index];
+const ms=x=>(1000*x/rate).toFixed(3)+' мс';
+const ready=r=>point?(r.uncertain===true || (r.uncertain===false && r.direct_pulse_sample!==null)):fields.every(f=>r[f]!==null);
+function validate(rows){
+ const template=blank();
+ if(rows.length!==N)throw Error('Неверное число ответов');
+ rows.forEach((r,i)=>{
+  if(!r||r.packet!==P.packet||r.id!==template[i].id||r.reader!==P.reader||Object.keys(r).length!==Object.keys(template[i]).length)throw Error('Ответы из другого комплекта или нарушен порядок строк');
+  fields.forEach(f=>{
+   const v=r[f];
+   if(v!==null&&(f==='direct_pulse_sample'?(!Number.isInteger(v)||v<0||v>=P.items[i].n):typeof v!=='boolean'))throw Error('Некорректное поле в строке '+(i+1));
+  });
+  if(point&&((r.direct_pulse_sample===null&&r.uncertain===false)||(r.direct_pulse_sample!==null&&r.uncertain===null)))throw Error('Неполная метка в строке '+(i+1));
+ });
+ return rows;
+}
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function save(){
+ dirty=true;
+ try{localStorage.setItem(cache,JSON.stringify(answers));$('save').textContent='Черновик в этом браузере. Перед перерывом скачайте ответы.';}
+ catch(e){$('save').textContent='Автосохранение недоступно. Чаще скачивайте ответы.';}
+}
+function message(t=''){$('msg').textContent=t;}
+function counts(){
+ const n=answers.filter(ready).length;
+ $('count').textContent='Фрагмент '+(index+1)+' из '+N+'  ·  Готово '+n+'  ·  Осталось '+(N-n);
+ $('bar').value=n;$('missing').disabled=n===N;
+ $('prev').disabled=index===0;$('next').disabled=index===N-1;
+ if(n===N)message('Все ответы заполнены. Скачайте итоговый файл и передайте его координатору.');
+}
+function toX(j,w){return (j-lo)/Math.max(1,hi-1-lo)*(w-1);}
+function fromX(e){
+ const box=wave.getBoundingClientRect();
+ return clip(Math.round(lo+(hi-1-lo)*(e.clientX-box.left)/box.width),lo,hi-1);
+}
+function draw(){
+ const w=wave.width=Math.max(2,Math.round(wave.clientWidth*devicePixelRatio));
+ const h=wave.height=Math.max(2,Math.round(wave.clientHeight*devicePixelRatio));
+ const scale=devicePixelRatio, mid=(h-30*scale)/2;
+ ctx.fillStyle='#0b2132';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#345164';ctx.lineWidth=scale;ctx.font=(12*scale)+'px system-ui';
+ const ticks=Math.max(2,Math.floor(w/(scale*105)));
+ for(let j=0;j<=ticks;j++){
+  const x=j*(w-1)/ticks;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,2*mid);ctx.stroke();
+  ctx.fillStyle='#d1e1ed';ctx.textAlign=j===0?'left':j===ticks?'right':'center';
+  ctx.fillText(ms(lo+(hi-1-lo)*j/ticks),clip(x,5*scale,w-5*scale),h-8*scale);
+ }
+ ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
+ let peak=1e-15;
+ for(let j=lo;j<hi;j++)peak=Math.max(peak,Math.abs(signal[j]));
+ const y=a=>mid-a*mid*.9/peak;
+ ctx.strokeStyle='#64e4d4';ctx.lineWidth=1.15*scale;ctx.beginPath();
+ if(hi-lo<=2*w){
+  for(let j=lo;j<hi;j++){let x=toX(j,w);if(j===lo)ctx.moveTo(x,y(signal[j]));else ctx.lineTo(x,y(signal[j]));}
+ }else{
+  for(let x=0;x<w;x++){
+   let first=lo+Math.floor(x*(hi-lo)/w), end=lo+Math.floor((x+1)*(hi-lo)/w), a=signal[first], b=a;
+   for(let j=first+1;j<end;j++){a=Math.min(a,signal[j]);b=Math.max(b,signal[j]);}
+   ctx.moveTo(x,y(a)+.5);ctx.lineTo(x,y(b)-.5);
+  }
+ }
+ ctx.stroke();
+ if(!point)return;
+ let m=current().direct_pulse_sample,shown=m!==null&&m>=lo&&m<hi;
+ if(shown){
+  const x=toX(m,w);ctx.strokeStyle='#ffb144';ctx.lineWidth=2*scale;
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,2*mid);ctx.stroke();
+ }
+ $('mark').textContent=m===null?(current().uncertain?'Точка не определена':'Метка не поставлена'):'Метка '+ms(m)+' · отсчёт '+m+(shown?'':' · вне кадра');
+ for(const id of ['back10','back1','ahead1','ahead10'])$(id).disabled=m===null;
+ $('pointUncertain').checked=!!current().uncertain;
+ $('left').disabled=lo===0;$('right').disabled=hi===signal.length;
+ $('minus').disabled=hi-lo===signal.length;$('plus').disabled=hi-lo<=32;
+}
+function viewport(n,c){
+ n=clip(Math.round(n),Math.min(signal.length,32),signal.length);
+ lo=clip(Math.round(c-(n-1)/2),0,signal.length-n);hi=lo+n;draw();
+}
+function stop(){if(source){source.stop();source.disconnect();source=null;}}
+function openItem(i){
+ stop();message();index=clip(i,0,N-1);const row=P.items[index];
+ const bytes=Uint8Array.from(atob(row.pcm),s=>s.charCodeAt(0));
+ const data=new DataView(bytes.buffer);signal=new Float32Array(row.n);rate=row.rate;
+ for(let k=0;k<row.n;k++)signal[k]=data.getFloat32(k*4,true);
+ $('num').value=index+1;$('format').textContent=ms(row.n)+'  ·  '+rate+' Гц  ·  моно';$('mouse').textContent='';
+ if(!point)fields.forEach(f=>{$(f).value=current()[f]===null?'':String(current()[f]);$(f).className=$(f).value?'done':'';});
+ viewport(signal.length,0);counts();
+}
+function revise(){
+ message();save();counts();draw();
+}
+function mark(j){
+ let r=current();r.direct_pulse_sample=clip(j,0,signal.length-1);
+ if(r.uncertain===null)r.uncertain=false;
+ if(r.direct_pulse_sample<lo||r.direct_pulse_sample>=hi)viewport(hi-lo,r.direct_pulse_sample);
+ revise();
+}
+$('title').textContent='Слушатель '+P.reader+' · '+(point?'Первый прямой импульс':'Звуки в окне');
+$('hint').textContent=point?'Щёлкните по осциллограмме в начале первого прямого импульса. Уточните метку при увеличении.':'Прослушайте запись целиком. Для каждого признака выберите «Да» или «Нет». Можно выбрать несколько признаков.';
+$('bar').max=N;$('num').max=N;$('help').textContent=P.help;
+$('point').hidden=!point;$('labels').hidden=point;
+if(point){
+ wave.style.cursor='crosshair';$('speed').value='0.125';
+ wave.onclick=e=>mark(fromX(e));wave.onmousemove=e=>$('mouse').textContent='Курсор '+ms(fromX(e));
+ $('all').onclick=()=>viewport(signal.length,0);
+ for(const [id,k] of [['minus',2],['plus',.5]])$(id).onclick=()=>{
+  const m=current().direct_pulse_sample;viewport((hi-lo)*k,m!==null&&lo<=m&&m<hi?m:(lo+hi-1)/2);
+ };
+ for(const [id,k] of [['left',-.45],['right',.45]])$(id).onclick=()=>viewport(hi-lo,(lo+hi-1)/2+k*(hi-lo));
+ for(const [id,k] of [['back10',-10],['back1',-1],['ahead1',1],['ahead10',10]])$(id).onclick=()=>mark(current().direct_pulse_sample+k);
+ $('clear').onclick=()=>{current().direct_pulse_sample=null;current().uncertain=null;revise();};
+ $('skip').onclick=()=>{current().direct_pulse_sample=null;current().uncertain=true;revise();};
+ $('pointUncertain').onchange=e=>{current().uncertain=e.target.checked?true:current().direct_pulse_sample===null?null:false;revise();};
+}else{
+ fields.forEach((f,i)=>{
+  const box=document.createElement('label'),s=document.createElement('select');s.id=f;box.textContent=labels[i];
+  for(const [k,v] of [['','Выбрать'],['true','Да'],['false','Нет']])s.add(new Option(v,k));
+  s.onchange=()=>{current()[f]=s.value===''?null:s.value==='true';s.className=s.value?'done':'';revise();};
+  box.append(s);$('labels').append(box);
+ });
+}
+$('prev').onclick=()=>openItem(index-1);$('next').onclick=()=>openItem(index+1);
+$('go').onclick=()=>{const i=Number($('num').value);if(Number.isInteger(i)&&i>0&&i<=N)openItem(i-1);else message('Допустимы номера от 1 до '+N);};
+$('num').onkeydown=e=>{if(e.key==='Enter')$('go').click();};
+$('missing').onclick=()=>{for(let i=1;i<=N;i++){const j=(i+index)%N;if(!ready(answers[j])){openItem(j);return;}}};
+$('stop').onclick=stop;
+$('play').onclick=async()=>{
+ try{
+  stop();ac=ac||new AudioContext();await ac.resume();stop();
+  const sampleRate=Math.min(rate,48000);
+  const buf=ac.createBuffer(1,hi-lo,sampleRate), audio=buf.getChannelData(0);
+  let peak=1e-12;
+  for(let j=lo;j<hi;j++)peak=Math.max(peak,Math.abs(signal[j]));
+  for(let j=lo;j<hi;j++)audio[j-lo]=.34*signal[j]/peak;
+  source=ac.createBufferSource();source.buffer=buf;source.playbackRate.value=Number($('speed').value)*rate/sampleRate;
+  source.connect(ac.destination);source.start();
+ }catch(e){message('Не удалось запустить звук. Скачайте WAV и откройте его в аудиоредакторе.');}
+};
+$('wav').onclick=()=>{
+ const b=new ArrayBuffer(44+signal.length*4),v=new DataView(b);
+ const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ const n=(o,x)=>v.setUint32(o,x,true);
+ str(0,'RIFF');n(4,b.byteLength-8);str(8,'WAVEfmt ');n(16,16);v.setUint16(20,3,true);v.setUint16(22,1,true);
+ n(24,rate);n(28,4*rate);v.setUint16(32,4,true);v.setUint16(34,32,true);str(36,'data');n(40,b.byteLength-44);
+ for(let i=0;i<signal.length;i++)v.setFloat32(44+i*4,signal[i],true);
+ download(new Blob([b],{type:'audio/wav'}),P.task+'_'+P.reader+'_'+String(index+1).padStart(3,'0')+'.wav');
+};
+$('export').onclick=()=>{
+ const complete=answers.every(ready);
+ download(new Blob([validate(answers).map(r=>JSON.stringify(r)).join('\n')+'\n'],{type:'application/octet-stream'}),
+  P.task+'_'+P.reader+(complete?'_final':'_draft')+'.jsonl');
+ dirty=false;
+ message(complete?'Убедитесь, что итоговый файл появился в загрузках. Передайте его координатору.':'Это черновик. Сохраните его и продолжите позже через «Открыть ответы».');
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file)return;
+ try{
+  if(file.size>1000000)throw Error('Выберите скачанный файл ответов');
+  const rows=validate((await file.text()).trim().split(/\r?\n/).map(l=>JSON.parse(l)));
+  if(!confirm('Открыть файл с '+rows.filter(ready).length+' готовыми ответами? Текущий черновик в браузере будет заменён.'))return;
+  answers=rows;save();dirty=false;openItem(Math.max(0,answers.findIndex(r=>!ready(r))));
+ }catch(err){message('Не удалось открыть ответы. '+err.message);}
+};
+window.addEventListener('resize',draw);
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+try{const saved=localStorage.getItem(cache);if(saved)answers=validate(JSON.parse(saved));}
+catch(e){$('save').textContent='Перед перерывом обязательно скачайте черновик.';}
+openItem(Math.max(0,answers.findIndex(r=>!ready(r))));
+</script>
+</body></html>

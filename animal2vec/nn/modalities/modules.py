@@ -494,6 +494,9 @@ class AltAttention(nn.Module):
         # ---------------------------------------------------------------------------------------
 
     def forward(self, x, padding_mask=None, alibi_bias=None, position_ids=None):
+        if getattr(self, "_mmb_teacher", False):
+            from mmb.teacher import attention
+            return attention(self, x, padding_mask, alibi_bias, position_ids)
         B, N, C = x.shape
         gate_input = x  # block input, captured before `x` gets reassigned below
 

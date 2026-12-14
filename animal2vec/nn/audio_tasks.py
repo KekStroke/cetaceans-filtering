@@ -40,6 +40,8 @@ logger = logging.getLogger("animal2vec.hydra_train")
 
 @dataclass
 class AudioConfigCCAS(AudioPretrainingConfig):
+    window_rate: int = field(default=0, metadata={"help": "Indexed SSL input band. Zero selects WAV."})
+    window_ids: bool = field(default=False, metadata={"help": "Use window IDs to seed masks on WAV probes."})
     sample_rate: int = field(
         default=8_000,
         metadata={
@@ -124,7 +126,22 @@ class AudioTaskCCAS(AudioPretrainingTask):
         return_labels = getattr(task_cfg, "with_labels")
         min_label_size = getattr(task_cfg, "min_label_size")
 
-        self.datasets[split] = FileAudioLabelDataset(
+        dataset_cls = FileAudioLabelDataset
+        extra = {}
+        rate = getattr(task_cfg, "window_rate", 0)
+        if rate or getattr(task_cfg, "window_ids", False):
+            if return_labels or min_label_size != -1:
+                raise ValueError("Window input requires unlabelled data and min_label_size=-1")
+            from mmb.indexed import IndexedAudioDataset, IdentifiedWavDataset
+            if rate:
+                dataset_cls = IndexedAudioDataset
+                manifest_path = os.path.join(data_path, split + ".jsonl")
+                extra["rate"] = rate
+            else:
+                dataset_cls = IdentifiedWavDataset
+
+        self.datasets[split] = dataset_cls(
+            **extra,
             manifest_path=manifest_path,
             sample_rate=task_cfg.get("sample_rate", self.cfg.sample_rate),
             max_sample_size=task_cfg.max_sample_size,
