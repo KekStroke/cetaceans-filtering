@@ -206,7 +206,7 @@ def score_head(model, tag, seed, name, lock, receipt, axis, truth, pred, output)
     return items, sha256(folder/"counts.json")
 
 
-def run(roles, fitting, pred, out):
+def run(roles, fitting, pred, out, *, selected_only=False):
     file = roles/"clicks.jsonl"
     if sha256(file) != read(roles/"roles.json")["clicks"]:
         raise ValueError("stale cohort")
@@ -230,12 +230,18 @@ def run(roles, fitting, pred, out):
             if sha256(p) != fit["trained"][tag]["selection_hashes"][str(seed)]:
                 raise ValueError("changed calibration")
             pick = read(p)
+            if selected_only:
+                expected = {grid+str(pick["selected"]) for grid in ("common","native")}
+                if set(proof["outputs"][tag]["raw"][str(seed)]) != expected:
+                    raise ValueError("selected-depth predictions must include both grids")
             for name, lock in pick["heads"].items():
+                if selected_only and name not in expected:
+                    continue
                 items, h = score_head(model, tag, seed, name, lock, proof["outputs"][tag],
                                       axis, truth, pred, out)
                 hashes[f"{tag}/{seed}/{name}"] = h
                 for layer in ("selected", "fixed"):
-                    if pick[layer] != lock["depth"]:
+                    if pick[layer] != lock["depth"] or (selected_only and layer == "fixed"):
                         continue
                     base = dict(model=model, seed=seed, layer=layer, head="native" if lock["native"] else "common",
                                 source=tag[0], rotation=int(tag[1:]))
@@ -255,6 +261,8 @@ def run(roles, fitting, pred, out):
     receipt = dict(scope=proof["scope"], model=model, axis=axis, source=sha256(fitting/"fit_complete.json"),
                    roles=sha256(file), inputs=sha256(pred/"infer_complete.json"), heads=hashes,
                    scores=write_rows(out/"scores.jsonl", tab), night=write_rows(out/"night.jsonl", alarms))
+    if selected_only:
+        receipt["coverage"] = "selected_both_grids"
     save(out/"scored.json", receipt)
     log("score_complete", model=model, rows=len(tab), alarms=len(alarms))
 
@@ -264,5 +272,6 @@ if __name__ == "__main__":
     for k in ("roles", "fitting", "predictions", "out"):
         ap.add_argument(k, type=Path)
     ap.add_argument("--full-file-sensitivity", action="store_true", required=True)
+    ap.add_argument("--selected-only", action="store_true")
     args = ap.parse_args()
-    run(args.roles, args.fitting, args.predictions, args.out)
+    run(args.roles, args.fitting, args.predictions, args.out, selected_only=args.selected_only)

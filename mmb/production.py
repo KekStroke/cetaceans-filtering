@@ -106,6 +106,10 @@ def verify(report, state, manifest, step, total, count, valid):
                 if (rec["rank"] != rank or rec["step"] != previous or
                         any(rec[k] != row[k] for k in ("rows","ids_sha"))):
                     raise ValueError("next batch changed after checkpoint")
+    if os.environ.get("MMB_TRAIN_SAMPLE"):
+        from .v4.sampler import check
+        check(report, step, result)
+        save(report/"checked.json", result)
     save(report/f"checked-{step}.json", result)
     return cursor["checkpoint"]
 
@@ -155,6 +159,9 @@ def condition(args, band, index, code, files):
     audit = dict(technical=smoke, band=band, seed=17, updates=total, index=index, source=code,
                  acceptance=args.acceptance, fast_teacher=os.environ.get("MMB_FAST_TEACHER") == "1",
                  compact_bias=os.environ.get("MMB_COMPACT_BIAS") == "1")
+    if os.environ.get("MMB_TRAIN_SAMPLE"):
+        from .v4.sampler import contract
+        audit.update(contract(index))
     args.models.mkdir(parents=True, exist_ok=True)
     log("condition", free=reserve(args.models, 35*2**30), **audit)
     ledger(files, report, state, audit, start)

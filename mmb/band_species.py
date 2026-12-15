@@ -46,10 +46,10 @@ def cohort(roles, master, hz):
     return plan, y, tapes
 
 
-def features(root, inputs, band, hz, ids, interim=False):
+def features(root, inputs, band, hz, ids, interim=False, *, depths=DEPTHS, width=1024):
     r = read(root/"features.json")
     f = root/f"species_{hz}.npz"
-    if (r["technical"] or r["interim"] != interim or r["band"] != band or r["layers"] != DEPTHS
+    if (r["technical"] or r["interim"] != interim or r["band"] != band or r["layers"] != depths
             or r["update"] != (10000 if interim else 20000)
             or r["inputs"] != sha256(inputs/"pack.json") or sha256(f) != r["species"][str(hz)]["sha256"]):
         raise ValueError("feature receipt mismatch")
@@ -58,7 +58,7 @@ def features(root, inputs, band, hz, ids, interim=False):
         if len(mapping) != len(d["id"]) or (interim and set(mapping) != set(ids)):
             raise ValueError("unknown or duplicate development inputs")
         x = d["features"][[mapping[i] for i in ids]].astype(np.float64)
-    if x.shape != (len(ids), 4, 1024) or not np.isfinite(x).all():
+    if x.shape != (len(ids), len(depths), width) or not np.isfinite(x).all():
         raise ValueError("invalid embedding")
     return x, r["student_sha256"]
 

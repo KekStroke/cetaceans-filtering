@@ -122,7 +122,7 @@ def select(features, target, train, dev):
     return scaler, probes[best["c"]], dict(grid=scores, best=best)
 
 
-def evaluate(folder, cohort, out, band, interim):
+def evaluate(folder, cohort, out, band, interim, *, width=1024):
     receipt = read(folder/"features.json")
     expected = 10000 if interim else 20000
     f = folder/"hiceas.npz"
@@ -132,7 +132,7 @@ def evaluate(folder, cohort, out, band, interim):
     with np.load(f, allow_pickle=False) as z:
         ids = z["id"].tolist()
         x = z["features"].astype(np.float64)
-    if set(ids) != set(cohort) or len(ids) != len(cohort) or x.shape != (len(ids), 1024) or not np.isfinite(x).all():
+    if set(ids) != set(cohort) or len(ids) != len(cohort) or x.shape != (len(ids), width) or not np.isfinite(x).all():
         raise ValueError("unexpected HICEAS embeddings")
     order = np.argsort(ids)
     ids = np.asarray(ids)[order]

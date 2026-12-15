@@ -16,13 +16,15 @@ SUPPORT = 16 * FRAME + 15_000_000
 PATCH = (SUPPORT//2, CELL, 15)
 STEP_NS = 62_500
 SLOTS = 16
+# Round first and stride independently, exactly as in clickdata.encode.
+WHISTLE = (round(600*1e9/44100), round(960*1e9/44100), 1+(110250-1200)//960)
 
 
 @lru_cache(maxsize=8192)
 def interior(axis, duration, left, right):
     """All valid tokens must fit in the *observed* part of the owning block."""
     first, step, n = axis
-    if step not in (20_000_000, 40_000_000, CELL):
+    if step not in (20_000_000, 40_000_000, CELL) and axis != WHISTLE:
         raise ValueError("unsupported timing stride")
     if step == CELL and axis != PATCH:
         raise ValueError("a new reference grid requires an explicit alignment check")
@@ -37,7 +39,10 @@ def interior(axis, duration, left, right):
             counts[0] += 1
             continue
         js = np.flatnonzero((centers >= a) & (centers < b))
-        if len(js) != CELL//step:
+        # The non-divisor clock gives 7 or 8 centres. Check the exact
+        # half-open lattice count, including the phase of the first centre.
+        expected = (b-first+step-1)//step - (a-first+step-1)//step
+        if not expected or len(js) != expected:
             counts[1] += 1
             continue
         # np.argmin returns the first (left) centre in a tie.
@@ -108,7 +113,7 @@ def extract(bank, audio, model, out):
         for i, r in enumerate(cells):
             grouped[r["block"]].append((i, r))
         keys = list(grouped)
-        fb = Fbank(model in ("beats", "oceanbeats")).to(device)
+        fb = Fbank(model in ("beats", "oceanbeats", "ocean2")).to(device)
         patches = np.lib.format.open_memmap(out/"input.npy", mode="w+", dtype=np.float32,
                                            shape=(len(cells), SLOTS*128))
         for k in range(0, len(keys), 96):
@@ -124,6 +129,8 @@ def extract(bank, audio, model, out):
                     frames.append(pt["patch"]*SLOTS)
             x = to_batch(audio.pcm, spans, 40000, device)[0]
             features = fb(x)
+            if model in ("eat", "aves2bio", "aves2sl", "aves2all"):
+                features = (features*(2*4.5689974)-4.2677393+4.268)/(2*4.569)
             frames = torch.as_tensor(frames, device=device)[:, None] + torch.arange(SLOTS, device=device)
             block_idx = torch.as_tensor(ix, device=device)[:, None]
             values = features[block_idx, frames].reshape(len(ix), -1)

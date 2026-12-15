@@ -81,7 +81,7 @@ def score(y, probabilities, k):
         y, predicted, labels=np.arange(k), average="macro", zero_division=0)))
 
 
-def evaluate(name, feature_dir, roles, grouping, out, workers=1):
+def evaluate(name, feature_dir, roles, grouping, out, workers=1, *, reference_clip=False):
     tic = time.monotonic()
     path = feature_dir / name
     receipt = read(path/"receipt.json")
@@ -107,7 +107,9 @@ def evaluate(name, feature_dir, roles, grouping, out, workers=1):
     features = embedding[[order[i] for i in expected]].astype(np.float64)
     labels, y = np.unique([r["label"] for r in records], return_inverse=True)
     depths = receipt.get("depths", [3, 6, 9, 12])
-    if name == PERCH and (len(depths) != 1 or grouping != "linked"):
+    if reference_clip and (name != PERCH or grouping != "pcm_f32" or not receipt.get("reference")):
+        raise ValueError("supplementary reference requires the correct clip protocol and checkpoint")
+    if name == PERCH and (len(depths) != 1 or (grouping != "linked" and not reference_clip)):
         raise ValueError("Perch is only a reference on held-out tapes")
     if features.shape[1] != len(depths):
         raise ValueError("depths")

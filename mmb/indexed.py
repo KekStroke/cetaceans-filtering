@@ -72,6 +72,10 @@ class IndexedAudioDataset(IdentityBatch, FileAudioLabelDataset):
         self.sizes = np.full(len(ids), 80000, dtype=np.int64)
         self.skipped_indices = set()
         self.set_identities(ids)
+        self.remap = None
+        if self.shuffle and os.environ.get('MMB_TRAIN_SAMPLE'):
+            from .v4.sampler import mapping
+            self.remap = mapping(self.identities)
         self.set_bucket_info(num_buckets)
 
     def __len__(self):
@@ -86,9 +90,10 @@ class IndexedAudioDataset(IdentityBatch, FileAudioLabelDataset):
                 self._stream.close()
             self._stream = self.path.open("rb")
             self._pid = os.getpid()
-        self._stream.seek(int(self.offsets[index]))
+        actual = int(self.remap[index]) if self.remap is not None else index
+        self._stream.seek(int(self.offsets[actual]))
         row = json.loads(self._stream.readline())
-        if int(row["window_id"][:15], 16) != self.identities[index]:
+        if int(row["window_id"][:15], 16) != self.identities[actual]:
             raise ValueError("changed window index")
         samples = read_ssl_window(row, self.rate)
         return {"id": index, "source": self.postprocess(torch.from_numpy(samples), 32000)}
