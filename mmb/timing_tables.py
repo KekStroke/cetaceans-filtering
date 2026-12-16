@@ -46,15 +46,26 @@ def metrics(root, name, ref):
     return frozen, coverage, scores
 
 
-def run(config, out):
+def run(config, out, *, reference_v4=False):
     directions = ["D", "W"]
     names = list(config["clicks"])
-    validate_roster(names)
+    if reference_v4:
+        from .ranking import BASE
+        from .v4.ranking import EXTEND, REFERENCE
+        expected = set(BASE).union(EXTEND, REFERENCE)
+        if len(names) != len(expected) or set(names) != expected:
+            raise ValueError("expected the complete v4 temporal reference set")
+    else:
+        validate_roster(names)
+    coarse = set()
     ref, direct, hashes, context = {}, {}, {}, []
     all_scores = []
     for name in ["beats"] + sorted(set(names)-{"beats"}):
         root = Path(config["clicks"][name]["timing"])
         frozen, coverage, table = metrics(root, name, ref)
+        # Classify by the measured time step, including the v4 EAT variants.
+        if frozen["axis"][1] == 160_000_000:
+            coarse.add(name)
         if name == "beats":
             for wav in coverage:
                 context.append(dict(id=wav["id"], known=wav["annotations"], observed=wav["covered"],
@@ -107,11 +118,13 @@ def run(config, out):
                 common.update({"delta_"+k: v for k, v in contrast.items()})
                 common.update({"q"+str(k): u for k, u in enumerate(row["support"])})
                 all_scores.append(common)
+    if not reference_v4 and coarse != set(names).intersection(COARSE):
+        raise ValueError("v3 timing roster or geometry changed")
     out.mkdir(exist_ok=True, parents=True)
     files = {}
     for k, data in (
-        ("panel_B", (r for r in all_scores if r["model"] in COARSE)),
-        ("timing_central_token", (r for r in all_scores if r["model"] not in COARSE or r["model"] == "beats"))
+        ("panel_B", (r for r in all_scores if r["model"] in coarse)),
+        ("timing_central_token", (r for r in all_scores if r["model"] not in coarse or r["model"] == "beats"))
     ):
         files[k] = csv_table(out/(k+".csv"), data)
     files["context"] = write_rows(out/"context.jsonl", context)
@@ -125,5 +138,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("config", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--reference-v4", action="store_true")
     opts = parser.parse_args()
-    run(read(opts.config), opts.out)
+    run(read(opts.config), opts.out, reference_v4=opts.reference_v4)

@@ -69,7 +69,7 @@ class Bank:
 def encode(net, audio, records, batch_size=96):
     device = next(net.parameters()).device
     count = len(net.axis.centers(40000))
-    axis = (net.axis.first*62_500, net.axis.stride*62_500, count)
+    axis = (round(net.axis.first*62_500), round(net.axis.stride*62_500), count)
     spans, segments, geometry = {}, [], []
     for r in records:
         left = len(segments)

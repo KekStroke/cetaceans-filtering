@@ -1,0 +1,111 @@
+{
+  "classification": {
+    "name": "dolphinteam/OpenWhistle-Classification-Finetuning",
+    "revision": "1026daf811f1f134d98a977e0cdd1e1129692497",
+    "license": "cc-by-4.0",
+    "parts": [
+      {
+        "path": "balanced/test-00000-of-00001.parquet",
+        "bytes": 185643879,
+        "sha256": "a5bc96e1261eb4d40b254fa3f0653d08b826a38957060aec5af9a5b6645b790e"
+      },
+      {
+        "path": "balanced/train-00000-of-00002.parquet",
+        "bytes": 420873412,
+        "sha256": "dfc1210513b2d17e9edc1ecb61c6dad006618b8411021748e64a81c658a67f12"
+      },
+      {
+        "path": "balanced/train-00001-of-00002.parquet",
+        "bytes": 426779570,
+        "sha256": "898b7b531ce263b1b804716009d9f12318a4c2704ec67a9f3433a7719abc731e"
+      },
+      {
+        "path": "balanced/validation-00000-of-00001.parquet",
+        "bytes": 182043062,
+        "sha256": "913b2ef597bddd01ed0d5f3d6768e2ad6fae161c176d2f4a80380ade7a0ec445"
+      },
+      {
+        "path": "unbalanced/test-00000-of-00002.parquet",
+        "bytes": 255775314,
+        "sha256": "0ce120c0ec2bfeb7c849adfbba3a1ebcdda59de9662eda260b29eabd4aace673"
+      },
+      {
+        "path": "unbalanced/test-00001-of-00002.parquet",
+        "bytes": 258498197,
+        "sha256": "76ffa3013d3c0b637e67232429c29718f277e5336934e39a09f77d34725d1728"
+      },
+      {
+        "path": "unbalanced/train-00000-of-00006.parquet",
+        "bytes": 396410956,
+        "sha256": "d4ce9d45632bf51d8fddcaa36bfae186af830eb15346b10d6ecd5469a7e58c74"
+      },
+      {
+        "path": "unbalanced/train-00001-of-00006.parquet",
+        "bytes": 400806831,
+        "sha256": "6127b74806a93645e5832ce9369efacfdb44f7f84becf3ac91e1e4ab3430d189"
+      },
+      {
+        "path": "unbalanced/train-00002-of-00006.parquet",
+        "bytes": 399237115,
+        "sha256": "6e92e6848c945de1532123e37a550948499658e680872a6a73103fc69ce217e4"
+      },
+      {
+        "path": "unbalanced/train-00003-of-00006.parquet",
+        "bytes": 402878854,
+        "sha256": "9ceb2765aea1ba06dbfda2f7f9db043dbca0a96caaac34ad8714810748ccfb9b"
+      },
+      {
+        "path": "unbalanced/train-00004-of-00006.parquet",
+        "bytes": 400890457,
+        "sha256": "ca1c47afb1f8be74838e4d8568ba71691318a048e3368c300f0d6b8dab88198d"
+      },
+      {
+        "path": "unbalanced/train-00005-of-00006.parquet",
+        "bytes": 400027063,
+        "sha256": "58af6c6557a3b4c81eb89ca0351467fcffe5006d8fee84723e8961152939a530"
+      },
+      {
+        "path": "unbalanced/validation-00000-of-00002.parquet",
+        "bytes": 256223932,
+        "sha256": "8b7f2632aef45803a2a64c2a303e6604b0be50c92972726e270640fa060fa1ab"
+      },
+      {
+        "path": "unbalanced/validation-00001-of-00002.parquet",
+        "bytes": 253396819,
+        "sha256": "e5af42be02dea645d400e2577809ffc725e3951c4250dc997ea33f557fad3870"
+      }
+    ]
+  },
+  "detection": {
+    "name": "dolphinteam/OpenWhistle-Detection-Finetuning",
+    "revision": "7fe48c117164920b4af873ac0c0e364a0d887568",
+    "license": "cc-by-4.0",
+    "parts": [
+      {
+        "path": "artifacts/split_manifest.csv",
+        "bytes": 1144455,
+        "git": "fb21de1496850b8087ce1b85a3607b71d1b512e6"
+      },
+      {
+        "path": "artifacts/summary.json",
+        "bytes": 3608,
+        "git": "df0a6a46526ce05e3fb1701bc34d9c8a1b39688d"
+      },
+      {
+        "path": "data/test-00000-of-00001.parquet",
+        "bytes": 35279906,
+        "sha256": "204261e483c87f44e078413dec8a22b539a7eadd97114b40e3be9fb9c96ef339"
+      },
+      {
+        "path": "data/train-00000-of-00001.parquet",
+        "bytes": 165579564,
+        "sha256": "5efe662fb4a27b43038f525c7d57b5d4d5fd2b79fd31d8fc17da59224b1c459a"
+      },
+      {
+        "path": "data/validation-00000-of-00001.parquet",
+        "bytes": 34835452,
+        "sha256": "888e46b7e0e748cf67935a95c9546a8940372acbddf1f521d2e9e3fc5c17f4c6"
+      }
+    ]
+  }
+}

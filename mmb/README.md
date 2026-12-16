@@ -1,5 +1,9 @@
 # MarineMammalBench v3
 
+The [v4 extension](v4/README.md) adds recording-overlap diagnostics,
+paired selection and scale experiments, further encoder adapters and
+source-only click baselines. The v3 contract below remains fixed.
+
 This directory contains the experiment code. It is independent of the repository's
 filtering entry point. Start at the repository root and use `python -m mmb.<module>`.
 The protocol is locked in [protocol.json](protocol.json). The base revision is

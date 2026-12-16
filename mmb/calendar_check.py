@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -32,7 +33,13 @@ class Union:
 
 
 def dates(rec):
-    start = dt.datetime.fromisoformat(rec["utc"])
+    # Python 3.10 accepts only three or six fractional digits and no Z suffix.
+    stamp = rec["utc"]
+    if stamp.endswith("Z"):
+        stamp = stamp[:-1] + "+00:00"
+    stamp = re.sub(r"(:\d{2}:\d{2}\.)(\d{1,6})(?=$|[+-])",
+                   lambda m: m[1] + m[2].ljust(6, "0"), stamp)
+    start = dt.datetime.fromisoformat(stamp)
     if start.tzinfo is not None and start.utcoffset() != dt.timedelta():
         raise ValueError("UTC required")
     start = start.replace(tzinfo=None)

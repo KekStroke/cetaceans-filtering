@@ -1,0 +1,186 @@
+{
+ "models": [
+  {
+   "key": "openwhistle",
+   "file": "model.safetensors",
+   "url": "https://huggingface.co/dolphinteam/OpenWhistle-Wav2Vec2.0/resolve/737962cf00605ddfa4618df9dcde8e4f1f5586e2/model.safetensors",
+   "sha256": "5e46ed63ef1ff04e036083191f79342e73186e6bf0c0d4818a6eaf583dd8f76e",
+   "size": 380245656,
+   "license": "cc-by-4.0"
+  },
+  {
+   "key": "openwhistle",
+   "file": "config.json",
+   "url": "https://huggingface.co/dolphinteam/OpenWhistle-Wav2Vec2.0/resolve/737962cf00605ddfa4618df9dcde8e4f1f5586e2/config.json",
+   "license": "cc-by-4.0"
+  },
+  {
+   "key": "openwhistle",
+   "file": "preprocessor_config.json",
+   "url": "https://huggingface.co/dolphinteam/OpenWhistle-Wav2Vec2.0/resolve/737962cf00605ddfa4618df9dcde8e4f1f5586e2/preprocessor_config.json",
+   "license": "cc-by-4.0"
+  },
+  {
+   "key": "aves2bio",
+   "file": "esp-aves2-eat-bio.safetensors",
+   "url": "https://huggingface.co/EarthSpeciesProject/esp-aves2-eat-bio/resolve/2c66b8f610cd961200a60a42a3c5017cc5ba84dd/esp-aves2-eat-bio.safetensors",
+   "sha256": "3790288876133d2479844c4b3fa453bd4cd7bd0902cba670e86a1f779d2a563f",
+   "size": 359908248,
+   "license": "cc-by-nc-sa-4.0"
+  },
+  {
+   "key": "aves2all",
+   "file": "esp-aves2-eat-all.safetensors",
+   "url": "https://huggingface.co/EarthSpeciesProject/esp-aves2-eat-all/resolve/e9812aba6561094e5d61f7b30c84e71456d45cdb/esp-aves2-eat-all.safetensors",
+   "sha256": "635e7baad8ad5319cbd8de86e1a31e197e81cec4670b8465f6d1781cd374832c",
+   "size": 359908248,
+   "license": "cc-by-nc-sa-4.0"
+  },
+  {
+   "key": "eat",
+   "file": "model.safetensors",
+   "url": "https://huggingface.co/worstchan/EAT-base_epoch30_pretrain/resolve/6eb95936bf1061cacee1c0b89404a1aca9a3c62a/model.safetensors",
+   "sha256": "8623072d09aac4f3ad1168b4fed3a24e4f68fe1da25b9fe733375efb237e5f48",
+   "size": 359905840,
+   "license": "mit"
+  },
+  {
+   "key": "eat",
+   "file": "config.json",
+   "url": "https://huggingface.co/worstchan/EAT-base_epoch30_pretrain/resolve/6eb95936bf1061cacee1c0b89404a1aca9a3c62a/config.json",
+   "license": "mit"
+  },
+  {
+   "key": "aves2sl",
+   "file": "esp-aves2-sl-eat-all-ssl-all.safetensors",
+   "url": "https://huggingface.co/EarthSpeciesProject/esp-aves2-sl-eat-all-ssl-all/resolve/c79ec43006726ee047c51784f8d7dd87f771a0db/esp-aves2-sl-eat-all-ssl-all.safetensors",
+   "sha256": "af10ff12eb15b0e1343348d787b4ccb97bd3e4fe11147140c68ba646d64130cc",
+   "size": 399299752,
+   "license": "cc-by-nc-sa-4.0"
+  },
+  {
+   "key": "birdaves",
+   "file": "birdaves-biox-base.torchaudio.pt",
+   "url": "https://storage.googleapis.com/esp-public-files/birdaves/birdaves-biox-base.torchaudio.pt",
+   "license": "check upstream model terms"
+  },
+  {
+   "key": "birdaves",
+   "file": "birdaves-biox-base.torchaudio.model_config.json",
+   "url": "https://storage.googleapis.com/esp-public-files/birdaves/birdaves-biox-base.torchaudio.model_config.json",
+   "license": "check upstream model terms"
+  },
+  {
+   "key": "ocean2",
+   "file": "BEATs_DAPT_MAM_fixed_palaoa_step6385.pt",
+   "url": "https://huggingface.co/BiologgingSolutions/OceanBEATs/resolve/2ccdeacd27d5477e7cba1e769a83cff37809cba1/BEATs_DAPT_MAM_fixed_palaoa_step6385.pt",
+   "size": 361346274,
+   "sha256": "4f7869751d7f15e3a806fb062902654597ca5566be610fedc1762c440d5c2a89",
+   "license": "see OceanBEATs model card"
+  },
+  {
+   "key": "gmwm",
+   "file": "google.tar.gz",
+   "url": "https://www.kaggle.com/api/v1/models/google/multispecies-whale/TensorFlow2/default/2/download",
+   "license": "Apache 2.0"
+  },
+  {
+   "key": "bird",
+   "file": "BirdNET+_V3.0_Global_12K_FP32.onnx",
+   "url": "https://zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP32.onnx?download=1",
+   "size": 345363389,
+   "md5": "07c6b4948d7b7bd1e963dcbd03aa7afa",
+   "license": "apache2.0"
+  }
+ ],
+ "extra": [
+  {
+   "key": "bremer",
+   "file": "CMST_Wellard_Orca_bioacoustic_data.zip",
+   "url": "https://zenodo.org/records/4996664/files/CMST_Wellard_Orca_bioacoustic_data.zip?download=1",
+   "size": 67526832,
+   "md5": "8b4bd63965d3487c331cbaacad8f2bfd",
+   "license": "cc-zero"
+  },
+  {
+   "key": "orcas",
+   "file": "data.zip",
+   "url": "https://zenodo.org/records/15390884/files/data.zip?download=1",
+   "size": 3489242965,
+   "md5": "430be0f69081889f8da95d7eac1e549e",
+   "license": "cc-by-4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "README.md",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/README.md",
+   "size": 1950,
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "WhaleSounds_X.npy",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/WhaleSounds_X.npy",
+   "size": 1051630128,
+   "sha256": "a2d19e4a155a660f8fad16cd077e83c2864eee2e7ed11a8d1418b301b6356224",
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "WhaleSounds_labels.csv",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/WhaleSounds_labels.csv",
+   "size": 315496,
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "WhaleSounds_y.npy",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/WhaleSounds_y.npy",
+   "size": 841432,
+   "sha256": "8689278a90f9dc833fabbfb4e60311da4804ff61bac89ab2708c46c166fc6a1d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "WhaleSounds_metadata.txt",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/metadata/WhaleSounds_metadata.txt",
+   "size": 46,
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "test_indices_fold_0.txt",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/test_indices_fold_0.txt",
+   "size": 146101,
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "test_indices_fold_1.txt",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/test_indices_fold_1.txt",
+   "size": 145952,
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "test_indices_fold_2.txt",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/test_indices_fold_2.txt",
+   "size": 145994,
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "test_indices_fold_3.txt",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/test_indices_fold_3.txt",
+   "size": 146110,
+   "license": "CC BY 4.0"
+  },
+  {
+   "key": "whalesounds",
+   "file": "test_indices_fold_4.txt",
+   "url": "https://huggingface.co/datasets/monster-monash/WhaleSounds/resolve/99e06b3dd719075ea9d759ab812fac38e294856e/test_indices_fold_4.txt",
+   "size": 146037,
+   "license": "CC BY 4.0"
+  }
+ ]
+}

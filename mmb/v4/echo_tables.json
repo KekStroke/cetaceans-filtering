@@ -1,0 +1,45 @@
+{
+  "sha": "5fe1e821a10ead4f1c4832bbeca6ea2704137279",
+  "mat": {
+    "L_shape": {
+      "bytes": 254,
+      "blob": "23c3f3959fe82888ce1a397eef435124af78b554"
+    },
+    "T0": {
+      "bytes": 201,
+      "blob": "0a0d84f94b767075e170e7dae2cdbb71f8872cb0"
+    },
+    "T3": {
+      "bytes": 201,
+      "blob": "0df58efad642af585fc5732e187d50ac49e6d84d"
+    },
+    "T4": {
+      "bytes": 201,
+      "blob": "c722dd26f31702f64963eac5fdd2d48af3e9aa70"
+    },
+    "T5": {
+      "bytes": 179,
+      "blob": "eae4fa0a0737cf6e72fec797ad8c5804fe06b5cc"
+    },
+    "T6": {
+      "bytes": 179,
+      "blob": "0b0aabfa6b579af0093e89fccb76e1eca67cf3bb"
+    },
+    "l5": {
+      "bytes": 179,
+      "blob": "1647a4bbed983ae2879b40f8d5898e5e042ac962"
+    },
+    "l6": {
+      "bytes": 179,
+      "blob": "d3d507a48d70ee587ca38fdbb1d91e1bc8b29f16"
+    },
+    "lim_d": {
+      "bytes": 252,
+      "blob": "98f0a6a7e4d2aa82d7614d60da346413c4a1f7fe"
+    },
+    "lim_u": {
+      "bytes": 252,
+      "blob": "a448e3c20af4d58d81cfe84591fb4375a3d1587f"
+    }
+  }
+}
