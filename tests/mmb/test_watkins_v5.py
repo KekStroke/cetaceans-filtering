@@ -101,6 +101,26 @@ def test_joint_must_cover_related_clips(task):
         Design.read(path)
 
 
+def test_copies_must_stay_in_one_tape_group(task):
+    path, records, _ = task
+    # Identical outer/inner numbers and a shared joint group can hide this split.
+    for row in records:
+        if row["protocol"] == "T5" and row["item_id"] == "item1":
+            row["group_id"] = "other-tape"
+    write(path, records)
+    with pytest.raises(ValueError, match="C5 component spans multiple T5 groups"):
+        Design.read(path)
+
+
+def test_different_group_names_are_allowed(task):
+    path, records, _ = task
+    for row in records:
+        if row["protocol"] == "C5":
+            row["group_id"] = "copy-" + row["item_id"]
+    write(path, list(reversed(records)))
+    assert len(Design.read(path).truth) == 45
+
+
 def test_support_and_tie():
     y = np.tile(np.arange(3), 6)
     y[0] = 3

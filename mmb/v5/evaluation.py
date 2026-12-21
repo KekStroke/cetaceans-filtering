@@ -111,6 +111,15 @@ class Design:
                         len(fit) < len(train) and len({truth[i] for i in fit}) > 1,
                         f"unusable inner split in {p}/{k}/{j}",
                     )
+        # Group identifiers are local to each route. Joining by item is essential
+        # even when the two plans happen to use the same fold numbers.
+        tape_by_component: dict[str, str] = {}
+        for i, clip in routes["C5"].items():
+            tape = routes["T5"][i].group
+            require(
+                tape_by_component.setdefault(clip.group, tape) == tape,
+                "a C5 component spans multiple T5 groups",
+            )
         return cls(truth, joint, routes)
 
     def training_view(self, route: str, outer: int):
